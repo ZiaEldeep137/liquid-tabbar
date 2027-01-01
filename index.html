@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liquid Morphing Tab Bar</title>
+<link rel="stylesheet" href="liquid-tabbar.css?v=1">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 26px;
+        padding: 40px 16px;
+        font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+        color: #ffffff;
+        background-color: #16222e;
+        background-image:
+            radial-gradient(ellipse 70% 50% at 50% 38%, rgba(0, 200, 230, 0.16), rgba(0, 0, 0, 0) 70%),
+            radial-gradient(ellipse 120% 100% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(4, 10, 16, 0.75) 100%),
+            linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.28) 100%),
+            linear-gradient(rgba(140, 200, 220, 0.13) 2px, rgba(0, 0, 0, 0) 2px),
+            linear-gradient(90deg, rgba(140, 200, 220, 0.13) 2px, rgba(0, 0, 0, 0) 2px),
+            linear-gradient(160deg, #22384a 0%, #182936 45%, #101d29 100%);
+        background-size: 100% 100%, 100% 100%, 76px 76px, 76px 76px, 76px 76px, 100% 100%;
+    }
+
+    .window {
+        width: min(920px, 94vw);
+        padding: 26px 34px 64px;
+        border-radius: 14px;
+        background: rgba(38, 52, 70, 0.42);
+        border: 1px solid rgba(200, 230, 255, 0.28);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 60px rgba(0, 190, 230, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .window-head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .lights {
+        display: flex;
+        gap: 8px;
+        flex: 0 0 auto;
+    }
+
+    .light {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .light.red { background: #ff5f57; }
+    .light.yellow { background: #febc2e; }
+    .light.green { background: #28c840; }
+
+    .window-title {
+        flex: 1;
+        text-align: center;
+        font-size: clamp(15px, 2.6vw, 22px);
+        font-weight: 800;
+        letter-spacing: 0.22em;
+        text-indent: 0.22em;
+        text-shadow: 0 2px 14px rgba(0, 200, 255, 0.35);
+    }
+
+    .head-spacer {
+        flex: 0 0 55px;
+    }
+
+    .stage {
+        display: flex;
+        justify-content: center;
+        padding-top: 110px;
+    }
+
+    .stage .liquid-tabbar {
+        width: min(680px, 100%);
+    }
+
+    .code-area {
+        width: min(920px, 94vw);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .code-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .code-btn {
+        padding: 9px 22px;
+        border-radius: 999px;
+        border: 1px solid rgba(160, 220, 255, 0.35);
+        background: rgba(24, 38, 54, 0.75);
+        color: #cfe6f5;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .code-btn:hover {
+        background: rgba(40, 64, 90, 0.9);
+        color: #ffffff;
+    }
+
+    .code-btn.active {
+        background: linear-gradient(90deg, #00b4ff, #7a3cff, #ff1ea0);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.4);
+        box-shadow: 0 0 18px rgba(120, 60, 255, 0.55);
+    }
+
+    .code-panel {
+        width: 100%;
+        display: none;
+        flex-direction: column;
+        border-radius: 14px;
+        overflow: hidden;
+        background: rgba(10, 16, 26, 0.92);
+        border: 1px solid rgba(160, 220, 255, 0.22);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .code-panel.open {
+        display: flex;
+    }
+
+    .code-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        background: rgba(30, 46, 66, 0.85);
+        border-bottom: 1px solid rgba(160, 220, 255, 0.16);
+    }
+
+    .code-name {
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 13px;
+        font-weight: 700;
+        color: #9fdcff;
+    }
+
+    .copy-btn {
+        padding: 5px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(160, 220, 255, 0.4);
+        background: transparent;
+        color: #cfe6f5;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .copy-btn:hover {
+        background: rgba(0, 180, 255, 0.25);
+        color: #ffffff;
+    }
+
+    .code-body {
+        max-height: 460px;
+        overflow: auto;
+        padding: 16px;
+    }
+
+    .code-body pre {
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: #d7e9f5;
+        white-space: pre;
+    }
+
+    @media (max-width: 640px) {
+        .window {
+            padding: 20px 16px 44px;
+        }
+
+        .head-spacer {
+            display: none;
+        }
+
+        .stage {
+            padding-top: 70px;
+        }
+
+        .liquid-label {
+            font-size: 11px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="window">
+    <div class="window-head">
+        <div class="lights">
+            <span class="light red"></span>
+            <span class="light yellow"></span>
+            <span class="light green"></span>
+        </div>
+        <div class="window-title">LIQUID MORPHING TAB BAR</div>
+        <div class="head-spacer"></div>
+    </div>
+
+    <div class="stage">
+        <nav class="liquid-tabbar" data-liquid-tabbar>
+            <button type="button" class="liquid-tab active">
+                <span class="liquid-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+                </span>
+                <span class="liquid-label">Dashboard</span>
+            </button>
+            <button type="button" class="liquid-tab">
+                <span class="liquid-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+                </span>
+                <span class="liquid-label">Explore</span>
+            </button>
+            <button type="button" class="liquid-tab">
+                <span class="liquid-badge">2</span>
+                <span class="liquid-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.8" cy="14.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <span class="liquid-label">Vault</span>
+            </button>
+            <button type="button" class="liquid-tab">
+                <span class="liquid-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>
+                </span>
+                <span class="liquid-label">Profile</span>
+            </button>
+        </nav>
+    </div>
+</div>
+
+<div class="code-area">
+    <div class="code-buttons">
+        <button type="button" class="code-btn" data-file="index.html">HTML</button>
+        <button type="button" class="code-btn" data-file="liquid-tabbar.css">CSS</button>
+        <button type="button" class="code-btn" data-file="liquid-tabbar.js">JavaScript</button>
+    </div>
+    <div class="code-panel" id="codePanel">
+        <div class="code-head">
+            <span class="code-name" id="codeName"></span>
+            <button type="button" class="copy-btn" id="copyBtn">Copy</button>
+        </div>
+        <div class="code-body">
+            <pre><code id="codeText"></code></pre>
+        </div>
+    </div>
+</div>
+
+<script src="liquid-tabbar.js?v=1"></script>
+<script>
+    var panel = document.getElementById("codePanel");
+    var codeName = document.getElementById("codeName");
+    var codeText = document.getElementById("codeText");
+    var copyBtn = document.getElementById("copyBtn");
+    var buttons = document.querySelectorAll(".code-btn");
+    var currentFile = null;
+
+    buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var file = btn.dataset.file;
+            if (currentFile === file) {
+                currentFile = null;
+                panel.classList.remove("open");
+                buttons.forEach(function (item) { item.classList.remove("active"); });
+                return;
+            }
+            currentFile = file;
+            buttons.forEach(function (item) {
+                item.classList.toggle("active", item === btn);
+            });
+            codeName.textContent = file;
+            codeText.textContent = "Loading...";
+            panel.classList.add("open");
+            fetch(file + "?v=" + Date.now())
+                .then(function (res) { return res.text(); })
+                .then(function (text) {
+                    if (currentFile === file) {
+                        codeText.textContent = text;
+                    }
+                })
+                .catch(function () {
+                    if (currentFile === file) {
+                        codeText.textContent = "Could not load " + file;
+                    }
+                });
+        });
+    });
+
+    copyBtn.addEventListener("click", function () {
+        var text = codeText.textContent;
+        function done() {
+            copyBtn.textContent = "Copied!";
+            setTimeout(function () { copyBtn.textContent = "Copy"; }, 1500);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () {
+                fallbackCopy(text);
+                done();
+            });
+        } else {
+            fallbackCopy(text);
+            done();
+        }
+    });
+
+    function fallbackCopy(text) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+    }
+</script>
+</body>
+</html>
