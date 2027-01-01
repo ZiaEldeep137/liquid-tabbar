@@ -53,6 +53,7 @@ That is all you need. The blob, the morph animation, and the droplets are create
 
 - **Icons:** put any inline SVG (or an emoji / icon font character) inside `.liquid-icon`. SVGs using `stroke="currentColor"` automatically follow the active/inactive colors.
 - **Badge:** add `<span class="liquid-badge">2</span>` inside a tab to show a notification badge. Remove it if you do not need one.
+- **Sound:** clicking a tab plays a soft bubble pop (Web Audio, no audio file needed). To turn it off, add `data-sound="off"` to the tab bar element.
 - **Any tab count:** add or remove `.liquid-tab` buttons freely — the blob measures each tab, so different counts and label lengths work.
 - **Width:** the bar fills its container. Wrap it or set a width on `.liquid-tabbar` in your own CSS, for example `width: min(680px, 100%)`.
 - **Manual init:** if you add a tab bar dynamically after page load, call `LiquidTabbar.init(element)`.

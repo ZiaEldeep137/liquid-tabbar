@@ -1,6 +1,42 @@
 (function () {
     var COLORS = ["#00e5ff", "#0090ff", "#6a5cff", "#c02bff", "#ff1ea0"];
 
+    var audioCtx = null;
+
+    function pop(bar) {
+        if (bar.dataset.sound === "off") {
+            return;
+        }
+        try {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) {
+                return;
+            }
+            if (!audioCtx) {
+                audioCtx = new Ctx();
+            }
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+            var now = audioCtx.currentTime;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(940, now + 0.09);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.16);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+        } catch (err) {
+            return;
+        }
+    }
+
     function measure(bar, tab) {
         var barRect = bar.getBoundingClientRect();
         var tabRect = tab.getBoundingClientRect();
@@ -108,6 +144,7 @@
         tabs.forEach(function (tab, index) {
             tab.addEventListener("click", function () {
                 var to = measure(bar, tab);
+                pop(bar);
                 spray(bar, to);
                 if (tab === active) {
                     pulse(blob, to);
